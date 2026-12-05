@@ -41,3 +41,41 @@ def no_budget_trip -> dict[str, any] {
     trip["budget_cents"] = 0;
     return trip;
 }
+
+"""The synthetic Boston trip from Replan's demo (replan/engine.jac seed_demo), as a pure copy."""
+def replan_demo_trip -> dict[str, any] {
+    return {"id": "replan-demo", "title": "Backup & replan demo", "destination": "Boston",
+        "start_date": "2026-11-01", "end_date": "2026-11-03", "currency": "USD",
+        "budget_cents": 150000, "notes": ""};
+}
+
+def _demo_item(id: str, title: str, category: str, date: str, time: str, cost_cents: int,
+    duration_minutes: int, latest_start: str, fixed: bool) -> dict[str, any] {
+    return {"id": id, "trip_id": "replan-demo", "title": title, "category": category,
+        "date": date, "time": time, "location": "Mock Boston", "reference": "",
+        "notes": "Synthetic demo item", "cost_cents": cost_cents, "done": 0, "paid": 0,
+        "duration_minutes": duration_minutes, "latest_start": latest_start, "fixed": int(fixed),
+        "protected": fixed, "journey": None};
+}
+
+"""Replan demo items: USD 705.00 planned, nothing paid. Same values as seed_demo."""
+def replan_demo_items -> list[dict[str, any]] {
+    return [
+        _demo_item("flight", "Flight arrival", "transport", "2026-11-01", "15:00", 30000, 30, "", False),
+        _demo_item("car", "Rental-car pickup", "transport", "2026-11-01", "16:00", 9000, 30, "2026-11-01T17:00", False),
+        _demo_item("hotel", "Hotel check-in", "stay", "2026-11-01", "17:00", 24000, 30, "2026-11-01T22:00", False),
+        _demo_item("dinner", "Dinner reservation", "food", "2026-11-01", "19:00", 4500, 60, "2026-11-01T19:30", False),
+        _demo_item("museum", "Museum visit — keep this", "activity", "2026-11-02", "10:00", 2000, 90, "2026-11-02T10:00", True),
+        _demo_item("walk", "Outdoor harbor walk", "activity", "2026-11-02", "14:00", 1000, 60, "", False)
+    ];
+}
+
+"""Replan demo links: flight → car → hotel → dinner, and hotel → museum (seed_demo's order)."""
+def replan_demo_dependencies -> list[dict[str, any]] {
+    links: list[dict[str, any]] = [];
+    for (first, second) in [("flight", "car"), ("car", "hotel"), ("hotel", "dinner"), ("hotel", "museum")] {
+        links.append({"trip_id": "replan-demo", "prerequisite_id": first, "dependent_id": second,
+            "buffer_minutes": 30});
+    }
+    return links;
+}
